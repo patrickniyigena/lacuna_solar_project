@@ -6,8 +6,13 @@ from pathlib import Path
 from tqdm import tqdm
 
 # --- Configuration ---
-# Adjust these paths if your data folder is located elsewhere
-DATA_DIR = Path("../data")
+# __file__ gets the path of THIS script (preprocess.py)
+# .resolve().parent gets the 'src' folder
+# .parent gets the root 'lacuna_solar_project' folder
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Now we construct the paths safely from the base directory
+DATA_DIR = BASE_DIR / "data"
 IMAGES_DIR = DATA_DIR / "images"
 CSV_PATH = DATA_DIR / "Train.csv"
 YOLO_LABELS_DIR = DATA_DIR / "yolo_labels"
