@@ -1,0 +1,18 @@
+# Data and Computer Vision
+pandas
+numpy
+opencv-python
+tqdm
+matplotlib
+scikit-learn
+
+# Object Detection
+ultralytics
+
+# OCR for GPS Extraction
+easyocr
+
+# Deployment
+fastapi
+uvicorn
+python-multipart
