@@ -23,16 +23,32 @@ YOLO_LABELS_DIR.mkdir(parents=True, exist_ok=True)
 def polygon_to_yolo_bbox(polygon_str, img_width, img_height):
     """
     Converts a string representation of a polygon into a normalized YOLO bounding box.
+    Includes robust error handling for messy real-world data.
     """
-    # 1. Safely evaluate the string into a Python list of tuples
-    try:
-        polygon = ast.literal_eval(polygon_str)
-    except ValueError:
+    # Handle empty or null values
+    if pd.isna(polygon_str) or polygon_str == '[]':
         return None
 
-    # 2. Extract X and Y coordinates
-    x_coords = [point[0] for point in polygon]
-    y_coords = [point[1] for point in polygon]
+    # 1. Safely evaluate the string into a Python list of tuples
+    try:
+        if isinstance(polygon_str, str):
+            polygon = ast.literal_eval(polygon_str)
+        else:
+            polygon = polygon_str
+    except (ValueError, SyntaxError):
+        return None
+
+    # Ensure we have a valid list of points
+    if not isinstance(polygon, list) or len(polygon) == 0:
+        return None
+
+    # 2. Extract X and Y coordinates AND force them to be floats
+    # This explicit float() cast is what fixes the TypeError
+    try:
+        x_coords = [float(point[0]) for point in polygon]
+        y_coords = [float(point[1]) for point in polygon]
+    except (ValueError, TypeError, IndexError):
+        return None # Skip this box if the data is completely corrupted
 
     # 3. Find the minimum and maximum to create a bounding box
     xmin, xmax = min(x_coords), max(x_coords)
@@ -49,6 +65,12 @@ def polygon_to_yolo_bbox(polygon_str, img_width, img_height):
     y_center /= img_height
     box_width /= img_width
     box_height /= img_height
+    
+    # Ensure coordinates are tightly bounded between 0 and 1 to prevent YOLO errors
+    x_center = max(0.0, min(1.0, x_center))
+    y_center = max(0.0, min(1.0, y_center))
+    box_width = max(0.0, min(1.0, box_width))
+    box_height = max(0.0, min(1.0, box_height))
 
     return x_center, y_center, box_width, box_height
 
