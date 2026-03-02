@@ -4,6 +4,8 @@ import shutil
 from pathlib import Path
 from fastapi import FastAPI, UploadFile, File
 from ultralytics import YOLO
+import cv2        # <--- NEW: For image processing
+import base64     # <--- NEW: For encoding the image for the web
 
 # --- Configuration & Path Setup ---
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -36,26 +38,20 @@ def health_check():
 
 @app.post("/detect/")
 async def detect_solar_assets(file: UploadFile = File(...)):
-    """
-    Receives an image, extracts GPS data, runs object detection, 
-    and returns a structured JSON response.
-    """
-    # 1. Save the uploaded file temporarily
     temp_file_path = TEMP_DIR / file.filename
     with open(temp_file_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
     try:
-        # 2. Extract Localization Data (OCR)
+        # 1. Extract GPS
         lat, lon = extract_gps_from_image(str(temp_file_path), show_crop=False)
 
-        # 3. Run Object Detection (YOLO)
+        # 2. Run YOLO
         results = model.predict(source=str(temp_file_path), conf=0.25, verbose=False)
         result = results[0]
 
-        # 4. Count the Assets
-        panels = 0
-        boilers = 0
+        # 3. Count Assets
+        panels, boilers = 0, 0
         for box in result.boxes:
             cls_id = int(box.cls[0].item())
             if cls_id == 0:
@@ -63,23 +59,22 @@ async def detect_solar_assets(file: UploadFile = File(...)):
             elif cls_id == 1:
                 boilers += 1
 
-        # 5. Format the final output for the database/frontend
+        # 4. Generate the Bounding Box Image!
+        annotated_img = result.plot()  # YOLO draws the boxes here
+        _, buffer = cv2.imencode('.jpg', annotated_img) # Compress to JPG
+        img_base64 = base64.b64encode(buffer).decode('utf-8') # Convert to text string
+
+        # 5. Return everything
         response_data = {
             "filename": file.filename,
-            "location": {
-                "latitude": lat,
-                "longitude": lon
-            },
-            "detections": {
-                "solar_panels": panels,
-                "solar_boilers": boilers
-            }
+            "location": {"latitude": lat, "longitude": lon},
+            "detections": {"solar_panels": panels, "solar_boilers": boilers},
+            "image_base64": img_base64  # <--- NEW: The image is now in the JSON
         }
         
         return response_data
 
     finally:
-        # 6. Cleanup: Delete the temporary file so we don't fill up the server's hard drive
         if temp_file_path.exists():
             temp_file_path.unlink()
 

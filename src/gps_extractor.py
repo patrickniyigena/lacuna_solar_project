@@ -2,6 +2,7 @@ import cv2
 import easyocr
 import re
 from pathlib import Path
+import pytesseract
 
 # Initialize the EasyOCR reader globally so it doesn't reload the AI model on every function call.
 # gpu=True ensures it uses your RTX 2050 for blazing fast text recognition.
@@ -21,7 +22,7 @@ def extract_gps_from_image(image_path, show_crop=False):
     # 2. Crop the top-left corner to isolate the timestamp/GPS text
     # The drone images in this dataset stamp the coordinates in the top 150x500 pixels
     # Change crop_h from 150 to 250 to capture the second line of text
-    crop_h, crop_w = 250, 900 
+    crop_h, crop_w = 250, 1000 
     cropped_img = img[0:crop_h, 0:crop_w]
     
     if show_crop:
@@ -43,8 +44,9 @@ def extract_gps_from_image(image_path, show_crop=False):
     # This just looks for a decimal number, ignores whatever junk is next (.*?)\, 
     # finds N or S, ignores junk, finds another decimal, ignores junk, finds E or W.
     # 4. Tighter Regex: Forces the number and the N/S/E/W to be directly next to each other
-    # [^a-zA-Z0-9]* means "ignore random punctuation (like * or ') between the number and letter"
-    gps_pattern = r"(\d+[\.,]\d+)[^a-zA-Z0-9]*([NS])\s*(\d+[\.,]\d+)[^a-zA-Z0-9]*([EW])"
+    # 5. Proximity Regex: Allows up to 4 characters of "OCR garbage" (like o, O, 0, *, ') 
+    # between the number and the directional letter.
+    gps_pattern = r"(\d+[\.,]\d+).{0,4}?([NS]).{0,5}?(\d+[\.,]\d+).{0,4}?([EW])"
     match = re.search(gps_pattern, extracted_text, re.IGNORECASE)
 
     if match:

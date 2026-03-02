@@ -25,7 +25,6 @@ def build_database():
         return
 
     print(f"Found {total_images} total images. Starting master batch processing...")
-    print("This may take a while. Let your RTX 2050 do the heavy lifting...")
     
     # Open the CSV file and set up the writer
     with open(OUTPUT_CSV, mode="w", newline="", encoding="utf-8") as file:
