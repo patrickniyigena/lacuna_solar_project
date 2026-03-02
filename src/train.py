@@ -32,28 +32,25 @@ def create_yaml_config():
 
 def train_model():
     """
-    Initializes and trains the YOLOv8 model for maximum mAP.
+    Initializes and trains the YOLOv8 model.
     """
-    print("Loading YOLOv8 Small model (higher capacity)...")
-    # Upgrading from Nano (n) to Small (s) for better feature extraction
-    model = YOLO('yolov8s.pt') 
+    print("Loading YOLOv8 Nano model...")
+    # This will automatically download the pre-trained weights the first time
+    model = YOLO('yolov8n.pt') 
     
-    print("Starting extended training run on GPU...")
+    print("Starting training on GPU...")
+    # The train function handles the training loop automatically
     results = model.train(
         data=str(YAML_PATH),
-        epochs=100,         # Give the model enough time to learn
-        patience=20,        # Stop early if mAP doesn't improve for 20 epochs
-        imgsz=640,          # Standard resolution
-        batch=8,            # If your RTX 2050 throws an "Out of Memory" error, change this to 4
-        device='0',         
-        project='runs',     
-        name='solar_detection_v2_small', # New folder name so we don't mix up versions
-        # These parameters help combat your class imbalance (1345 panels vs 166 boilers)
-        cls=1.0,            # Weight the classification loss higher
-        box=7.5             # Weight the bounding box accuracy higher
+        epochs=20,          # Starting with 20 epochs for a rapid prototype
+        imgsz=640,          # Resize images to 640x640 during training
+        batch=8,            # A batch size of 8 prevents running out of memory on a 4GB GPU
+        device='0',         # Forces the use of your NVIDIA GPU
+        project='runs',     # Saves results to a 'runs/' folder in your root directory
+        name='solar_detection_v1'
     )
     
-    print("Training complete! Check the runs/solar_detection_v2_small/ folder.")
+    print("Training complete! Check the 'runs/' folder for metrics and weight files.")
 
 if __name__ == '__main__':
     create_yaml_config()

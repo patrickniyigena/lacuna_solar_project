@@ -8,7 +8,7 @@ from gps_extractor import extract_gps_from_image
 
 # --- Configuration ---
 BASE_DIR = Path(__file__).resolve().parent.parent
-MODEL_PATH = BASE_DIR / "runs" / "detect" / "solar_detection_v12" / "weights" / "best.pt"
+MODEL_PATH = BASE_DIR / "models" / "yolov8_solar_v2.pt"
 TEST_IMAGE_PATH = BASE_DIR / "data" / "images" / "ID20ind5kyWq.jpg" 
 
 def run_inference():

@@ -20,7 +20,8 @@ def extract_gps_from_image(image_path, show_crop=False):
 
     # 2. Crop the top-left corner to isolate the timestamp/GPS text
     # The drone images in this dataset stamp the coordinates in the top 150x500 pixels
-    crop_h, crop_w = 150, 500 
+    # Change crop_h from 150 to 250 to capture the second line of text
+    crop_h, crop_w = 250, 900 
     cropped_img = img[0:crop_h, 0:crop_w]
     
     if show_crop:
@@ -31,20 +32,31 @@ def extract_gps_from_image(image_path, show_crop=False):
 
     # 3. Perform OCR on the cropped region
     # detail=0 returns just a list of the text strings found instead of complex bounding boxes
+    # 3. Perform OCR on the cropped region
     ocr_results = reader.readtext(cropped_img, detail=0)
     extracted_text = " ".join(ocr_results)
+    
+    # Let's peek into the AI's brain to see what it actually read
+    print(f"DEBUG - Raw OCR Text: {extracted_text}")
 
-    # 4. Use Regex to find the Latitude and Longitude pattern
-    # Looks for: Numbers.Numbers + DegreeSymbol/Junk + N/S + Space + Numbers.Numbers + DegreeSymbol/Junk + E/W
-    gps_pattern = r"(\d+\.\d+)[^\w\s]*([NS])\s*(\d+\.\d+)[^\w\s]*([EW])"
-    match = re.search(gps_pattern, extracted_text)
+    # 4. Use a highly forgiving Regex
+    # This just looks for a decimal number, ignores whatever junk is next (.*?)\, 
+    # finds N or S, ignores junk, finds another decimal, ignores junk, finds E or W.
+    # 4. Tighter Regex: Forces the number and the N/S/E/W to be directly next to each other
+    # [^a-zA-Z0-9]* means "ignore random punctuation (like * or ') between the number and letter"
+    gps_pattern = r"(\d+[\.,]\d+)[^a-zA-Z0-9]*([NS])\s*(\d+[\.,]\d+)[^a-zA-Z0-9]*([EW])"
+    match = re.search(gps_pattern, extracted_text, re.IGNORECASE)
 
     if match:
         lat_val, lat_dir, lon_val, lon_dir = match.groups()
 
-        # Convert to float. South and West are represented as negative values in standard mapping.
-        latitude = float(lat_val) * (-1 if lat_dir == 'S' else 1)
-        longitude = float(lon_val) * (-1 if lon_dir == 'W' else 1)
+        # Clean up the OCR typos by forcing commas back to dots
+        lat_val = lat_val.replace(',', '.')
+        lon_val = lon_val.replace(',', '.')
+
+        # Convert to float
+        latitude = float(lat_val) * (-1 if lat_dir.upper() == 'S' else 1)
+        longitude = float(lon_val) * (-1 if lon_dir.upper() == 'W' else 1)
         
         return latitude, longitude
     else:
