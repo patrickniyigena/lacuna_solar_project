@@ -14,6 +14,6 @@ This project aims to inform sustainable energy distribution and national energy 
 ### 1. Environment Setup
 Clone this repository to your local machine:
 ```bash
-git clone <YOUR-GITHUB-REPO-URL-HERE>
+git clone https://github.com/patrickniyigena/lacuna_solar_project_group4.git
 cd lacuna_solar_project
 pip install -r requirements.txt
