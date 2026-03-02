@@ -30,23 +30,18 @@ def create_yaml_config():
     print(f"Created YOLO configuration file at {YAML_PATH}")
 
 def train_model():
-    """
-    Initializes and trains the YOLOv8 model.
-    """
-    print("Loading YOLOv8 Nano model...")
-    # This will automatically download the pre-trained weights the first time
-    model = YOLO('yolov8n.pt') 
-    
-    print("Starting training on GPU...")
-    # The train function handles the training loop automatically
+    # Load your previously trained weights to continue learning, 
+    # OR load 'yolov8n.pt' to start fresh at the new resolution
+    model = YOLO("yolov8n.pt") 
+
+    # --- THE HIGH-RESOLUTION RUN ---
     results = model.train(
-        data=str(YAML_PATH),
-        epochs=20,          # Starting with 20 epochs for a rapid prototype
-        imgsz=640,          # Resize images to 640x640 during training
-        batch=8,            # A batch size of 8 prevents running out of memory on a 4GB GPU
-        device='0',         # Forces the use of your NVIDIA GPU
-        project='runs',     # Saves results to a 'runs/' folder in your root directory
-        name='solar_detection_v1'
+        data="data/solar_dataset.yaml",  # <-- THE FIX: Added 'solar_' to the filename
+        epochs=50,             
+        imgsz=1024,            
+        batch=4,               
+        name="yolov8_solar_1024", 
+        device=0               
     )
     
     print("Training complete! Check the 'runs/' folder for metrics and weight files.")
