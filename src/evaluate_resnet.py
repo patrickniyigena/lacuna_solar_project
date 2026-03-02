@@ -30,7 +30,7 @@ def evaluate_model():
     model.roi_heads.box_predictor = FastRCNNPredictor(in_features, 3) # 3 Classes
     
     # Load your trained weights
-    model.load_state_dict(torch.load(WEIGHTS_PATH, map_location=device))
+    model.load_state_dict(torch.load(WEIGHTS_PATH, map_location=device, weights_only=True))
     model.to(device)
     model.eval() # CRITICAL: Put the model in evaluation mode
 
