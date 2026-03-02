@@ -6,9 +6,6 @@ from pathlib import Path
 from tqdm import tqdm
 
 # --- Configuration ---
-# __file__ gets the path of THIS script (preprocess.py)
-# .resolve().parent gets the 'src' folder
-# .parent gets the root 'lacuna_solar_project' folder
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Now we construct the paths safely from the base directory

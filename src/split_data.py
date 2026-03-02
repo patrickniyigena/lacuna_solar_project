@@ -8,7 +8,6 @@ from tqdm import tqdm
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 
-# Source folders (where your data is right now)
 SRC_IMAGES_DIR = DATA_DIR / "images"
 SRC_LABELS_DIR = DATA_DIR / "yolo_labels"
 

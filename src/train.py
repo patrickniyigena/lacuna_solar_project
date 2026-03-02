@@ -4,7 +4,6 @@ from pathlib import Path
 from ultralytics import YOLO
 
 # --- Configuration ---
-# Paths are relative to where you run the script (the root project folder)
 DATA_DIR = Path("data")
 YAML_PATH = DATA_DIR / "solar_dataset.yaml"
 
@@ -16,9 +15,9 @@ def create_yaml_config():
     # Note: For a quick test, we are pointing both train and val to the same folder.
     # We will need to split these properly for actual model evaluation.
     data_config = {
-        'path': str(DATA_DIR.absolute()),  # Absolute path to the data folder
-        'train': 'train/images',           # <--- UPDATED: Point to new train folder
-        'val': 'val/images',               # <--- UPDATED: Point to new val folder
+        'path': str(DATA_DIR.absolute()),  
+        'train': 'train/images',           
+        'val': 'val/images',               
         'names': {
             0: 'solar_panel',
             1: 'solar_boiler'

@@ -2,8 +2,6 @@ import cv2
 import matplotlib.pyplot as plt
 from pathlib import Path
 from ultralytics import YOLO
-
-# Import the GPS extraction function we built earlier!
 from gps_extractor import extract_gps_from_image
 
 # --- Configuration ---
@@ -22,7 +20,6 @@ def run_inference():
 
     # 1. EXTRACT LOCALIZATION DATA (OCR)
     print("Extracting GPS coordinates...")
-    # Setting show_crop=False so it doesn't interrupt the script with a popup
     lat, lon = extract_gps_from_image(str(TEST_IMAGE_PATH), show_crop=False)
 
     # 2. RUN OBJECT DETECTION (YOLO)

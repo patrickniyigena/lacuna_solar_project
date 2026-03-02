@@ -4,15 +4,13 @@ import shutil
 from pathlib import Path
 from fastapi import FastAPI, UploadFile, File
 from ultralytics import YOLO
-import cv2        # <--- NEW: For image processing
-import base64     # <--- NEW: For encoding the image for the web
+import cv2        
+import base64     
+from gps_extractor import extract_gps_from_image
 
 # --- Configuration & Path Setup ---
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-# Add the src/ folder to Python's path so we can import your OCR script
 sys.path.append(str(BASE_DIR / "src"))
-from gps_extractor import extract_gps_from_image
 
 # Initialize the FastAPI app
 app = FastAPI(
@@ -22,7 +20,6 @@ app = FastAPI(
 )
 
 # Load the YOLO model once when the server starts
-# Make sure you copied your best.pt file into a 'models' folder like we discussed earlier!
 MODEL_PATH = BASE_DIR / "models" / "yolov8_solar_v1.pt"
 print(f"Loading YOLO model from {MODEL_PATH}...")
 model = YOLO(MODEL_PATH)
@@ -60,7 +57,7 @@ async def detect_solar_assets(file: UploadFile = File(...)):
                 boilers += 1
 
         # 4. Generate the Bounding Box Image!
-        annotated_img = result.plot()  # YOLO draws the boxes here
+        annotated_img = result.plot()  # YOLO draws the boxes directly on the image
         _, buffer = cv2.imencode('.jpg', annotated_img) # Compress to JPG
         img_base64 = base64.b64encode(buffer).decode('utf-8') # Convert to text string
 

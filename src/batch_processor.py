@@ -1,13 +1,12 @@
 import csv
 from pathlib import Path
 from ultralytics import YOLO
-
-# Import your custom OCR function
 from gps_extractor import extract_gps_from_image
+
 
 # --- Configuration ---
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"  # Pointing to the main data directory now
+DATA_DIR = BASE_DIR / "data"  
 MODEL_PATH = BASE_DIR / "models" / "yolov8_solar_v1.pt"
 OUTPUT_CSV = BASE_DIR / "data" / "solar_database.csv"
 
