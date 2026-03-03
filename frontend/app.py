@@ -75,7 +75,6 @@ with tab2:
     uploaded_file = st.sidebar.file_uploader("Upload Drone/Satellite Image", type=["jpg", "png"])
 
     if uploaded_file is not None:
-        # FIXED WARNING: Changed use_column_width to use_container_width
         st.sidebar.image(Image.open(uploaded_file), caption="Ready for Analysis", use_container_width=True)
 
         if st.sidebar.button("Analyze & Map single image"):
@@ -100,7 +99,6 @@ with tab2:
             img_bytes = base64.b64decode(data["image_base64"])
             annotated_image = Image.open(BytesIO(img_bytes))
             
-            # FIXED WARNING: Changed use_column_width to use_container_width
             st.image(annotated_image, caption="YOLOv8 Bounding Boxes", use_container_width=True)
             
             lat = data["location"]["latitude"]

@@ -122,7 +122,7 @@ def train_resnet():
     # Save the final ResNet weights
     os.makedirs(BASE_DIR / "models", exist_ok=True)
     torch.save(model.state_dict(), BASE_DIR / "models" / "faster_rcnn_resnet50.pth")
-    print("✅ Training Complete! ResNet-50 weights saved to models/faster_rcnn_resnet50.pth")
+    print(" Training Complete! ResNet-50 weights saved to models/faster_rcnn_resnet50.pth")
 
 if __name__ == "__main__":
     train_resnet()

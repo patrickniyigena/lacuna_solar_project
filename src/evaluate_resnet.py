@@ -5,7 +5,6 @@ from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
 from torchmetrics.detection.mean_ap import MeanAveragePrecision
 from pathlib import Path
 
-# Import the Dataset and Collate function you already wrote!
 from train_resnet import SolarDataset, collate_fn
 
 # --- Configuration ---
@@ -27,12 +26,12 @@ def evaluate_model():
     print("Loading architecture and weights...")
     model = torchvision.models.detection.fasterrcnn_resnet50_fpn(weights=None)
     in_features = model.roi_heads.box_predictor.cls_score.in_features
-    model.roi_heads.box_predictor = FastRCNNPredictor(in_features, 3) # 3 Classes
+    model.roi_heads.box_predictor = FastRCNNPredictor(in_features, 3) 
     
     # Load your trained weights
     model.load_state_dict(torch.load(WEIGHTS_PATH, map_location=device, weights_only=True))
     model.to(device)
-    model.eval() # CRITICAL: Put the model in evaluation mode
+    model.eval() 
 
     # 3. Initialize the TorchMetrics mAP Calculator
     metric = MeanAveragePrecision(box_format='xyxy', iou_type='bbox')
@@ -40,7 +39,7 @@ def evaluate_model():
     print("Running inference and calculating mAP. This may take a minute...")
     
     # 4. The Evaluation Loop
-    with torch.no_grad(): # Disable gradient calculation for speed and memory
+    with torch.no_grad(): 
         for i, (images, targets) in enumerate(data_loader):
             images = list(image.to(device) for image in images)
             
@@ -74,7 +73,7 @@ def evaluate_model():
     final_metrics = metric.compute()
     
     print("\n" + "="*40)
-    print("🎯 FASTER R-CNN (RESNET-50) RESULTS 🎯")
+    print(" FASTER R-CNN (RESNET-50) RESULTS ")
     print("="*40)
     # Convert from 0.xx decimal to standard percentage
     print(f"mAP@50 (Matches YOLO metric) : {final_metrics['map_50'].item() * 100:.2f}%")

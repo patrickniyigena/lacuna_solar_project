@@ -60,7 +60,7 @@ def build_database():
             if i % 50 == 0 or i == total_images:
                 print(f"Processed {i} / {total_images} images...")
 
-    print(f"\n✅ Master database successfully built and saved to: {OUTPUT_CSV}")
+    print(f"\n Master database successfully built and saved to: {OUTPUT_CSV}")
 
 if __name__ == "__main__":
     build_database()

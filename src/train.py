@@ -12,8 +12,7 @@ def create_yaml_config():
     YOLO needs a config file to know where the data is and what the classes are.
     We generate it dynamically here.
     """
-    # Note: For a quick test, we are pointing both train and val to the same folder.
-    # We will need to split these properly for actual model evaluation.
+    
     data_config = {
         'path': str(DATA_DIR.absolute()),  
         'train': 'train/images',           
@@ -30,13 +29,10 @@ def create_yaml_config():
     print(f"Created YOLO configuration file at {YAML_PATH}")
 
 def train_model():
-    # Load your previously trained weights to continue learning, 
-    # OR load 'yolov8n.pt' to start fresh at the new resolution
     model = YOLO("yolov8n.pt") 
 
-    # --- THE HIGH-RESOLUTION RUN ---
     results = model.train(
-        data="data/solar_dataset.yaml",  # <-- THE FIX: Added 'solar_' to the filename
+        data="data/solar_dataset.yaml",  
         epochs=50,             
         imgsz=1024,            
         batch=4,               

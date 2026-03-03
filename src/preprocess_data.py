@@ -84,11 +84,10 @@ def process_dataset():
             
         except Exception as e:
             if math_errors == 0: 
-                # Use tqdm.write instead of print to protect the progress bar UI
                 tqdm.write(f"\n[DEBUG] Augmentation Error on {img_path.name}: {e}")
             math_errors += 1
 
-    print(f"\n✅ Pipeline complete!")
+    print(f"\nPipeline complete!")
     print(f"-> Successfully Generated: {success_count}")
     print(f"-> Skipped (Missing/Empty Labels): {missing_labels}")
     print(f"-> Skipped (Bounding Box Math Errors): {math_errors}")

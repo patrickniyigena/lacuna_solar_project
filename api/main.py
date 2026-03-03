@@ -52,7 +52,7 @@ async def detect_solar_assets(file: UploadFile = File(...)):
         
         # Convert to tensor and normalize (0 to 1)
         img_tensor = torch.as_tensor(rgb_img, dtype=torch.float32).permute(2, 0, 1) / 255.0
-        img_tensor = img_tensor.unsqueeze(0).to(device) # Add batch dimension
+        img_tensor = img_tensor.unsqueeze(0).to(device) 
 
         # 3. Run AI Inference
         with torch.no_grad():
@@ -66,7 +66,6 @@ async def detect_solar_assets(file: UploadFile = File(...)):
         
         CONF_THRESH = 0.50 
 
-        # --- NEW: Dynamic Scaling ---
         # Calculate thickness and font size based on the massive drone image dimensions
         img_h, img_w, _ = original_img.shape
         line_thick = max(4, int(img_w * 0.003)) 
