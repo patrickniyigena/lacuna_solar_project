@@ -82,7 +82,7 @@ with tab2:
         if st.sidebar.button("Analyze & Map single image"):
             with st.spinner("Analyzing via FastAPI..."):
                 files = {"file": (uploaded_file.name, uploaded_file.getvalue(), uploaded_file.type)}
-                response = requests.post("http://127.0.0.1:8000/detect/", files=files)
+                response = requests.post("https://lacuna-solar-project-group4.onrender.com/detect/", files=files)
 
                 if response.status_code == 200:
                     st.session_state['api_data'] = response.json()
