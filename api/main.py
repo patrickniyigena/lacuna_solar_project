@@ -32,7 +32,7 @@ in_features = model.roi_heads.box_predictor.cls_score.in_features
 model.roi_heads.box_predictor = FastRCNNPredictor(in_features, 3) # 3 Classes (0: BG, 1: Panel, 2: Boiler)
 
 # Load your 74.3% weights
-model.load_state_dict(torch.load(MODEL_PATH, map_location=device, weights_only=True))
+model.load_state_dict(torch.load(MODEL_PATH, map_location=device, weights_only=False))
 model.to(device)
 model.eval() # Set to evaluation mode!
 
