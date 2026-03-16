@@ -1,0 +1,30 @@
+# --- Web Framework & Dashboard ---
+fastapi
+uvicorn
+python-multipart
+streamlit
+
+# --- Deep Learning & Computer Vision ---
+torch
+torchvision
+ultralytics
+opencv-python
+albumentations
+
+# --- Evaluation Metrics ---
+torchmetrics
+pycocotools
+
+# --- Data Processing & Progress Tracking ---
+numpy
+pandas
+tqdm
+
+# --- Geospatial Mapping & OCR ---
+folium
+streamlit-folium
+pytesseract
+
+# --- Academic Visualizations ---
+matplotlib
+seaborn
