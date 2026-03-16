@@ -3,8 +3,6 @@ data/
 *.csv
 
 # Ignore model weights (these get huge and shouldn't be in version control)
-*.pt
-*.pth
 runs/
 
 # Ignore Python cache and environment files
