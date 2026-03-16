@@ -19,7 +19,8 @@ tab1, tab2 = st.tabs(["🌍 Macro View: National Distribution", "🔍 Micro View
 # ==========================================
 with tab1:
     st.markdown("### Geospatial Distribution & Energy Impact")
-    db_path = Path("data/solar_database.csv")
+    # db_path = Path("data/solar_database.csv")
+    db_path = Path("solar_database.csv")
     
     if db_path.exists():
         df = pd.read_csv(db_path)
