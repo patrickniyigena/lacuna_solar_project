@@ -73,7 +73,7 @@ with tab1:
 with tab2:
     st.sidebar.header("Micro Analysis Input")
     
-    # 1. UPGRADE: Allow multiple files to be uploaded
+    # Allow multiple files to be uploaded
     uploaded_files = st.sidebar.file_uploader("Upload Batch Drone/Satellite Images", type=["jpg", "png", "jpeg"], accept_multiple_files=True)
 
     if uploaded_files:
@@ -82,7 +82,7 @@ with tab2:
         if st.sidebar.button("Analyze Batch"):
             with st.spinner(f"Analyzing {len(uploaded_files)} images via FastAPI Engine..."):
                 
-                # 2. UPGRADE: Format the payload for a list of files
+                # Format the payload for a list of files
                 files_to_send = [("files", (file.name, file.getvalue(), file.type)) for file in uploaded_files]
                 
                 try:
@@ -96,40 +96,68 @@ with tab2:
                 except Exception as e:
                     st.error(f"Connection failed: {e}")
 
-        # 3. UPGRADE: Loop through the batch results and display them cleanly
+        # --- UPDATED: Render UI based on batch results ---
         if 'api_data' in st.session_state and "results" in st.session_state['api_data']:
             st.subheader("Batch Detection Results")
+            results = st.session_state['api_data']["results"]
             
-            for result in st.session_state['api_data']["results"]:
-                st.markdown(f"### 📍 Target: {result['filename']}")
+            # 1. SHOW ONLY FIRST TWO IMAGES SIDE-BY-SIDE
+            display_count = min(len(results), 2)
+            if display_count > 0:
+                cols = st.columns(display_count)
                 
-                col1, col2 = st.columns([1, 1])
+                for i in range(display_count):
+                    res = results[i]
+                    with cols[i]:
+                        st.markdown(f"**📍 Target: {res['filename']}**")
+                        
+                        # Decode the AI Annotated Image
+                        img_bytes = base64.b64decode(res["image_base64"])
+                        annotated_image = Image.open(BytesIO(img_bytes))
+                        
+                        st.image(annotated_image, caption="Faster R-CNN Predictions", use_container_width=True)
+                        
+                        panels = res["detections"]["solar_panels"]
+                        boilers = res["detections"]["solar_boilers"]
+                        st.write(f"☀️ **Solar Panels:** {panels} | 🛢️ **Boilers:** {boilers}")
+            
+            # Inform the user if more images were processed but hidden
+            if len(results) > 2:
+                st.info(f"✅ Processed {len(results)} images total. Showing the first 2 above to save space. See the map below for the full asset distribution.")
+            
+            st.divider()
+            
+            # 2. RENDER THE GLOBAL DISTRIBUTION MAP
+            st.markdown("### Global Batch Asset Distribution")
+            
+            # Filter results for valid GPS coordinates
+            mapped_results = [r for r in results if r["location"]["latitude"] is not None and r["location"]["longitude"] is not None]
+            
+            if mapped_results:
+                # Center map on the first valid coordinate in the batch
+                start_lat = mapped_results[0]["location"]["latitude"]
+                start_lon = mapped_results[0]["location"]["longitude"]
                 
-                # Decode the AI Annotated Image
-                img_bytes = base64.b64decode(result["image_base64"])
-                annotated_image = Image.open(BytesIO(img_bytes))
+                m_batch = folium.Map(location=[start_lat, start_lon], zoom_start=15)
                 
-                with col1:
-                    st.image(annotated_image, caption="Faster R-CNN Predictions", use_container_width=True)
+                # Add markers for every image in the batch
+                for res in mapped_results:
+                    lat = res["location"]["latitude"]
+                    lon = res["location"]["longitude"]
+                    panels = res["detections"]["solar_panels"]
+                    boilers = res["detections"]["solar_boilers"]
                     
-                with col2:
-                    st.write("**Asset Counts:**")
-                    st.metric(label="☀️ Solar Panels", value=result["detections"]["solar_panels"])
-                    st.metric(label="🛢️ Solar Boilers", value=result["detections"]["solar_boilers"])
+                    # Create a clean HTML popup
+                    popup_html = f"<b>{res['filename']}</b><br>Panels: {panels}<br>Boilers: {boilers}"
                     
-                    lat = result["location"]["latitude"]
-                    lon = result["location"]["longitude"]
-                    
-                    if lat is not None and lon is not None:
-                        st.write(f"**GPS Coordinates:** {lat}, {lon}")
-                        m_single = folium.Map(location=[lat, lon], zoom_start=18)
-                        folium.Marker(
-                            [lat, lon],
-                            popup=f"Panels: {result['detections']['solar_panels']}",
-                            icon=folium.Icon(color="blue", icon="info-sign")
-                        ).add_to(m_single)
-                        st_folium(m_single, width=500, height=300, returned_objects=[], key=f"map_{result['filename']}")
-                    else:
-                        st.warning("No GPS coordinates were found in this image metadata.")
+                    folium.Marker(
+                        [lat, lon],
+                        popup=folium.Popup(popup_html, max_width=200),
+                        tooltip=res['filename'],
+                        icon=folium.Icon(color="blue", icon="info-sign")
+                    ).add_to(m_batch)
                 
-                st.divider() # Adds a clean line between each image result
+                # Render the map exactly once
+                st_folium(m_batch, width=1200, height=500, returned_objects=[], key="global_batch_map")
+            else:
+                st.warning("No GPS coordinates were found in this batch of images to map.")
