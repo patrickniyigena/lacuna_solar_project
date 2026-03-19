@@ -6,7 +6,6 @@ def extract_gps_images():
     csv_file = os.path.join('data', 'solar_database.csv')
     source_dir = os.path.join('data', 'images')
     output_dir = os.path.join('data', 'test_image')
-    num_images = 20
 
     # 1. Verify source paths
     if not os.path.exists(csv_file):
@@ -30,9 +29,8 @@ def extract_gps_images():
 
     print(f"Using columns -> ID: '{id_col}', Lat: '{lat_col}', Lon: '{lon_col}'")
 
-    # 3. Filter for confirmed GPS coordinates and select 20
-    df_with_gps = df.dropna(subset=[lat_col, lon_col])
-    selected_images = df_with_gps.head(num_images)
+    # 3. Filter for all rows with confirmed GPS coordinates
+    selected_images = df.dropna(subset=[lat_col, lon_col])
 
     if selected_images.empty:
         print("No images with confirmed GPS coordinates found in the CSV.")
