@@ -101,6 +101,18 @@ with tab2:
             st.subheader("Batch Detection Results")
             results = st.session_state['api_data']["results"]
             
+            # --- NEW: BATCH SUMMARY METRICS ---
+            batch_panels = sum(res["detections"]["solar_panels"] for res in results)
+            batch_boilers = sum(res["detections"]["solar_boilers"] for res in results)
+            batch_kw = batch_panels * 0.35 # 350W per panel
+            
+            col1, col2, col3, col4 = st.columns(4)
+            col1.metric(label="Images in Batch", value=len(results))
+            col2.metric(label="Panels Found", value=batch_panels)
+            col3.metric(label="Est. Capacity (kW)", value=f"{batch_kw:.2f} kW")
+            col4.metric(label="Boilers Found", value=batch_boilers)
+            st.divider()
+            
             # 1. SHOW ONLY FIRST TWO IMAGES SIDE-BY-SIDE
             display_count = min(len(results), 2)
             if display_count > 0:
