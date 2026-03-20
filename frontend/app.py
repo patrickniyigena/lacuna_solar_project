@@ -43,7 +43,7 @@ with tab1:
         st.caption("*Energy estimates assume an average panel capacity of 350W.*")
         st.divider()
         
-        view_mode = st.radio("Select Visualization Layer:", ["Cluster Map", "Density Heatmap"], horizontal=True)
+        view_mode = st.radio("Select Visualization Layer:", ["Cluster Map", "Density Heatmap"], horizontal=True, key="macro_radio")
         
         m = folium.Map(location=[-18.76, 46.86], zoom_start=6)
         
@@ -96,12 +96,12 @@ with tab2:
                 except Exception as e:
                     st.error(f"Connection failed: {e}")
 
-        # --- UPDATED: Render UI based on batch results ---
+        # --- Render UI based on batch results ---
         if 'api_data' in st.session_state and "results" in st.session_state['api_data']:
             st.subheader("Batch Detection Results")
             results = st.session_state['api_data']["results"]
             
-            # --- NEW: BATCH SUMMARY METRICS ---
+            # --- BATCH SUMMARY METRICS ---
             batch_panels = sum(res["detections"]["solar_panels"] for res in results)
             batch_boilers = sum(res["detections"]["solar_boilers"] for res in results)
             batch_kw = batch_panels * 0.35 # 350W per panel
@@ -139,35 +139,48 @@ with tab2:
             
             st.divider()
             
-            # 2. RENDER THE GLOBAL DISTRIBUTION MAP
+            # 2. RENDER THE GLOBAL DISTRIBUTION MAP (WITH HEATMAP TOGGLE)
             st.markdown("### Global Batch Asset Distribution")
             
             # Filter results for valid GPS coordinates
             mapped_results = [r for r in results if r["location"]["latitude"] is not None and r["location"]["longitude"] is not None]
             
             if mapped_results:
+                batch_view_mode = st.radio("Select Batch Visualization Layer:", ["Marker Map", "Density Heatmap"], horizontal=True, key="micro_radio")
+                
                 # Center map on the first valid coordinate in the batch
                 start_lat = mapped_results[0]["location"]["latitude"]
                 start_lon = mapped_results[0]["location"]["longitude"]
                 
                 m_batch = folium.Map(location=[start_lat, start_lon], zoom_start=15)
                 
-                # Add markers for every image in the batch
-                for res in mapped_results:
-                    lat = res["location"]["latitude"]
-                    lon = res["location"]["longitude"]
-                    panels = res["detections"]["solar_panels"]
-                    boilers = res["detections"]["solar_boilers"]
+                if batch_view_mode == "Marker Map":
+                    # Add markers for every image in the batch
+                    for res in mapped_results:
+                        lat = res["location"]["latitude"]
+                        lon = res["location"]["longitude"]
+                        panels = res["detections"]["solar_panels"]
+                        boilers = res["detections"]["solar_boilers"]
+                        
+                        # Create a clean HTML popup
+                        popup_html = f"<b>{res['filename']}</b><br>Panels: {panels}<br>Boilers: {boilers}"
+                        
+                        folium.Marker(
+                            [lat, lon],
+                            popup=folium.Popup(popup_html, max_width=200),
+                            tooltip=res['filename'],
+                            icon=folium.Icon(color="blue", icon="info-sign")
+                        ).add_to(m_batch)
+                
+                elif batch_view_mode == "Density Heatmap":
+                    # Generate heatmap data using the sum of panels + boilers as the visual "weight"
+                    heat_data = [[res["location"]["latitude"], res["location"]["longitude"], res["detections"]["solar_panels"] + res["detections"]["solar_boilers"]] 
+                                 for res in mapped_results if (res["detections"]["solar_panels"] + res["detections"]["solar_boilers"]) > 0]
                     
-                    # Create a clean HTML popup
-                    popup_html = f"<b>{res['filename']}</b><br>Panels: {panels}<br>Boilers: {boilers}"
-                    
-                    folium.Marker(
-                        [lat, lon],
-                        popup=folium.Popup(popup_html, max_width=200),
-                        tooltip=res['filename'],
-                        icon=folium.Icon(color="blue", icon="info-sign")
-                    ).add_to(m_batch)
+                    if heat_data:
+                        HeatMap(heat_data, radius=15, blur=20).add_to(m_batch)
+                    else:
+                        st.info("No assets were detected in this batch to generate a heatmap.")
                 
                 # Render the map exactly once
                 st_folium(m_batch, width=1200, height=500, returned_objects=[], key="global_batch_map")
