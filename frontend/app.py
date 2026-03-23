@@ -19,7 +19,7 @@ tab1, tab2 = st.tabs(["🌍 Macro View: National Distribution", "🔍 Micro View
 # ==========================================
 with tab1:
     st.markdown("### Geospatial Distribution & Energy Impact")
-    db_path = Path("data/solar_database.csv")
+    db_path = Path(__file__).resolve().parent.parent / "solar_database.csv"
     
     if db_path.exists():
         df = pd.read_csv(db_path)
@@ -65,7 +65,7 @@ with tab1:
         
         st_folium(m, width=1200, height=600, returned_objects=[])
     else:
-        st.error("Master database not found! Please ensure 'data/solar_database.csv' has been generated.")
+        st.error("Master database not found! Please ensure 'solar_database.csv' exists in the project root.")
 
 # ==========================================
 # TAB 2: BATCH IMAGE API TESTER

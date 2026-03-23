@@ -1,17 +1,18 @@
-import os
 import shutil
 import pandas as pd
+from pathlib import Path
 
 def extract_gps_images():
-    csv_file = os.path.join('data', 'solar_database.csv')
-    source_dir = os.path.join('data', 'images')
-    output_dir = os.path.join('data', 'test_image')
+    base_dir = Path(__file__).resolve().parent.parent
+    csv_file = base_dir / 'solar_database.csv'
+    source_dir = base_dir / 'data' / 'images'
+    output_dir = base_dir / 'data' / 'test_image'
 
     # 1. Verify source paths
-    if not os.path.exists(csv_file):
+    if not csv_file.exists():
         print(f"Error: Could not find '{csv_file}'.")
         return
-    if not os.path.exists(source_dir):
+    if not source_dir.exists():
         print(f"Error: Could not find the source directory '{source_dir}'.")
         return
 
@@ -37,11 +38,11 @@ def extract_gps_images():
         return
 
     # 4. Prepare output directory
-    os.makedirs(output_dir, exist_ok=True)
+    output_dir.mkdir(exist_ok=True)
 
     # 5. Find and copy the images
     copied_count = 0
-    available_files = os.listdir(source_dir)
+    available_files = [path.name for path in source_dir.iterdir() if path.is_file()]
 
     for _, row in selected_images.iterrows():
         image_id = str(row[id_col])
@@ -52,8 +53,8 @@ def extract_gps_images():
         if matching_files:
             # Take the first match if multiple exist (e.g., img.jpg, img.xml)
             filename = matching_files[0] 
-            source_path = os.path.join(source_dir, filename)
-            dest_path = os.path.join(output_dir, filename)
+            source_path = source_dir / filename
+            dest_path = output_dir / filename
             
             shutil.copy2(source_path, dest_path)
             print(f"Copied: {filename}")
