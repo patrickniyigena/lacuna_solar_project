@@ -139,23 +139,28 @@ with tab2:
             
             st.divider()
             
-            # 2. RENDER THE GLOBAL DISTRIBUTION MAP (WITH HEATMAP TOGGLE)
+            # 2. RENDER THE GLOBAL DISTRIBUTION MAP (NOISE-FREE)
             st.markdown("### Global Batch Asset Distribution")
             
-            # Filter results for valid GPS coordinates
-            mapped_results = [r for r in results if r["location"]["latitude"] is not None and r["location"]["longitude"] is not None]
+            # --- UPDATED FILTER: Only keep images that have GPS AND at least one solar asset ---
+            mapped_results = [
+                r for r in results 
+                if r["location"]["latitude"] is not None 
+                and r["location"]["longitude"] is not None
+                and (r["detections"]["solar_panels"] > 0 or r["detections"]["solar_boilers"] > 0)
+            ]
             
             if mapped_results:
                 batch_view_mode = st.radio("Select Batch Visualization Layer:", ["Marker Map", "Density Heatmap"], horizontal=True, key="micro_radio")
                 
-                # Center map on the first valid coordinate in the batch
+                # Center map on the first valid coordinate in the filtered batch
                 start_lat = mapped_results[0]["location"]["latitude"]
                 start_lon = mapped_results[0]["location"]["longitude"]
                 
                 m_batch = folium.Map(location=[start_lat, start_lon], zoom_start=15)
                 
                 if batch_view_mode == "Marker Map":
-                    # Add markers for every image in the batch
+                    # Add markers for every POSITIVE image in the batch
                     for res in mapped_results:
                         lat = res["location"]["latitude"]
                         lon = res["location"]["longitude"]
@@ -175,14 +180,11 @@ with tab2:
                 elif batch_view_mode == "Density Heatmap":
                     # Generate heatmap data using the sum of panels + boilers as the visual "weight"
                     heat_data = [[res["location"]["latitude"], res["location"]["longitude"], res["detections"]["solar_panels"] + res["detections"]["solar_boilers"]] 
-                                 for res in mapped_results if (res["detections"]["solar_panels"] + res["detections"]["solar_boilers"]) > 0]
+                                 for res in mapped_results]
                     
-                    if heat_data:
-                        HeatMap(heat_data, radius=15, blur=20).add_to(m_batch)
-                    else:
-                        st.info("No assets were detected in this batch to generate a heatmap.")
+                    HeatMap(heat_data, radius=15, blur=20).add_to(m_batch)
                 
                 # Render the map exactly once
                 st_folium(m_batch, width=1200, height=500, returned_objects=[], key="global_batch_map")
             else:
-                st.warning("No GPS coordinates were found in this batch of images to map.")
+                st.warning("No solar assets with GPS coordinates were found in this batch to map. (Empty roofs filtered out).")
