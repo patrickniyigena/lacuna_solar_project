@@ -1,6 +1,6 @@
 # Ignore the data folder and all its contents
 data/
-*.csv
+
 
 # Ignore model weights (these get huge and shouldn't be in version control)
 runs/
