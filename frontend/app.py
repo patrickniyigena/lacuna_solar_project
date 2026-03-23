@@ -135,7 +135,7 @@ with tab2:
             
             # Inform the user if more images were processed but hidden
             if len(results) > 2:
-                st.info(f"✅ Processed {len(results)} images total. Showing the first 2 above to save space. See the map below for the full asset distribution.")
+                st.info(f"✅ Processed {len(results)} images total. Showing the first 2 above. See the map below for the full asset distribution.")
             
             st.divider()
             
