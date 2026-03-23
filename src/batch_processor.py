@@ -9,7 +9,7 @@ from gps_extractor import extract_gps_from_image
 
 # --- Configuration ---
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"  
+DATA_DIR = BASE_DIR / "data/images"  
 MODEL_PATH = BASE_DIR / "models" / "faster_rcnn_resnet50.pth"
 OUTPUT_CSV = BASE_DIR / "data" / "solar_database.csv"
 CONF_THRESH = 0.50
