@@ -3,11 +3,13 @@ import easyocr
 import re
 from pathlib import Path
 import pytesseract
+import torch
 
-# Initialize the EasyOCR reader globally so it doesn't reload the AI model on every function call.
-reader = easyocr.Reader(['en'], gpu=True)
+# Initialize the OCR engine once and only use GPU when it is actually available.
+USE_GPU = torch.cuda.is_available()
+reader = easyocr.Reader(['en'], gpu=USE_GPU)
 
-def extract_gps_from_image(image_path, show_crop=False):
+def extract_gps_from_image(image_path, show_crop=False, debug=False):
     """
     Reads an image, crops the top-left corner, and extracts GPS coordinates via OCR.
     Returns (latitude, longitude) as floats, or (None, None) if not found.
@@ -33,8 +35,8 @@ def extract_gps_from_image(image_path, show_crop=False):
     ocr_results = reader.readtext(cropped_img, detail=0)
     extracted_text = " ".join(ocr_results)
     
-    # Let's peek into the AI's brain to see what it actually read
-    print(f"DEBUG - Raw OCR Text: {extracted_text}")
+    if debug:
+        print(f"DEBUG - Raw OCR Text: {extracted_text}")
 
     # 4. Use a highly forgiving Regex
     gps_pattern = r"(\d+[\.,]\d+).{0,4}?([NS]).{0,5}?(\d+[\.,]\d+).{0,4}?([EW])"

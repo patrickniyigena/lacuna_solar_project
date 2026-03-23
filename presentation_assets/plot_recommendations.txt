@@ -1,0 +1,7 @@
+Suggested computer vision plots for the presentation:
+1. Precision-recall curve per class to show detector quality beyond a single mAP value.
+2. Confusion matrix at the object/class level to highlight panel-vs-boiler failure modes.
+3. Detections-per-image histogram to show scene complexity across the dataset.
+4. Confidence score distribution split by class to justify the deployed confidence threshold.
+5. Latency vs. detection count scatter plot to show whether crowded scenes slow post-processing.
+6. Example qualitative panel with true positives, false positives, and missed detections.
