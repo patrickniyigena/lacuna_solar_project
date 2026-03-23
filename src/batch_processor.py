@@ -1,18 +1,29 @@
 import csv
 from pathlib import Path
-from ultralytics import YOLO
+import cv2
+import torch
+import torchvision
+from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
 from gps_extractor import extract_gps_from_image
 
 
 # --- Configuration ---
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"  
-MODEL_PATH = BASE_DIR / "models" / "yolov8_solar_v1.pt"
+MODEL_PATH = BASE_DIR / "models" / "faster_rcnn_resnet50.pth"
 OUTPUT_CSV = BASE_DIR / "data" / "solar_database.csv"
+CONF_THRESH = 0.50
 
 def build_database():
-    print(f"Loading YOLO model from {MODEL_PATH.name}...")
-    model = YOLO(MODEL_PATH)
+    device = torch.device('cuda') if torch.cuda.is_available() else torch.device('cpu')
+    print(f"Loading Faster R-CNN model from {MODEL_PATH.name} on {device}...")
+
+    model = torchvision.models.detection.fasterrcnn_resnet50_fpn(weights=None)
+    in_features = model.roi_heads.box_predictor.cls_score.in_features
+    model.roi_heads.box_predictor = FastRCNNPredictor(in_features, 3)
+    model.load_state_dict(torch.load(MODEL_PATH, map_location=device, weights_only=False))
+    model.to(device)
+    model.eval()
     
     print(f"Scanning {DATA_DIR} for ALL images...")
     # .rglob() recursively searches ALL subfolders!
@@ -39,18 +50,34 @@ def build_database():
             # Run the OCR Sensor
             lat, lon = extract_gps_from_image(str(img_path), show_crop=False)
             
-            # Run the YOLO Vision Sensor (verbose=False keeps the terminal clean)
-            results = model.predict(source=str(img_path), conf=0.25, verbose=False)
-            result = results[0]
+            # Run the Faster R-CNN vision model
+            original_img = cv2.imread(str(img_path))
+            if original_img is None:
+                print(f"Warning: Could not load image {img_path}")
+                continue
+
+            rgb_img = cv2.cvtColor(original_img, cv2.COLOR_BGR2RGB)
+            img_tensor = torch.as_tensor(rgb_img, dtype=torch.float32).permute(2, 0, 1) / 255.0
+            img_tensor = img_tensor.unsqueeze(0).to(device)
+
+            with torch.no_grad():
+                prediction = model(img_tensor)[0]
             
             # Count the assets
             panels = 0
             boilers = 0
-            for box in result.boxes:
-                cls_id = int(box.cls[0].item())
-                if cls_id == 0:
+
+            boxes = prediction["boxes"].cpu().numpy()
+            scores = prediction["scores"].cpu().numpy()
+            labels = prediction["labels"].cpu().numpy()
+
+            for _, score, label in zip(boxes, scores, labels):
+                if score < CONF_THRESH:
+                    continue
+
+                if label == 1:
                     panels += 1
-                elif cls_id == 1:
+                elif label == 2:
                     boilers += 1
                     
             # 3. Save the fused data row to the CSV
