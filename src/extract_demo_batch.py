@@ -24,9 +24,9 @@ df_positive = df_clean[(df_clean['Solar_Panels'] > 0) | (df_clean['Solar_Boilers
 
 print(f"✅ Found {len(df_positive)} perfectly valid images in the database.")
 
-# 4. Select exactly 30 images (Randomized so it's a good mix)
-if len(df_positive) >= 30:
-    demo_df = df_positive.sample(n=30, random_state=42) # random_state ensures you get the same 30 every time
+# 4. Select exactly 100 images for the demo (or all if less than 100)
+if len(df_positive) >= 100:
+    demo_df = df_positive.sample(n=100, random_state=42)
 else:
     print(f"⚠️ Only found {len(df_positive)} valid images, copying all of them.")
     demo_df = df_positive
@@ -43,5 +43,4 @@ for filename in demo_df['Filename']:
     else:
         print(f"❌ Could not find image on hard drive: {filename}")
 
-print(f"🎉 Successfully packaged {success_count} images into the '{DEMO_DIR}' folder!")
-print("Ready for CMU Africa presentation.")
+print(f"✅ Successfully packaged {success_count} images into the '{DEMO_DIR}' folder!")
