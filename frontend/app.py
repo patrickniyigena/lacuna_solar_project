@@ -8,9 +8,12 @@ import pandas as pd
 from pathlib import Path
 import base64
 from io import BytesIO
+import os
 
 st.set_page_config(page_title="Madagascar Solar Asset Mapper", layout="wide")
 st.title("☀️ Madagascar Solar Asset Distribution Dashboard")
+
+API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
 
 tab1, tab2 = st.tabs(["🌍 Macro View: National Distribution", "🔍 Micro View: Batch Analysis"])
 
@@ -86,7 +89,11 @@ with tab2:
                 files_to_send = [("files", (file.name, file.getvalue(), file.type)) for file in uploaded_files]
                 
                 try:
-                    response = requests.post("http://api:8000/detect/", files=files_to_send)
+                    response = requests.post(
+                        f"{API_BASE_URL}/detect/",
+                        files=files_to_send,
+                        timeout=300,
+                    )
                     
                     if response.status_code == 200:
                         st.session_state['api_data'] = response.json()
@@ -94,7 +101,7 @@ with tab2:
                     else:
                         st.error(f"Error communicating with the backend API: {response.text}")
                 except Exception as e:
-                    st.error(f"Connection failed: {e}")
+                    st.error(f"Connection failed to {API_BASE_URL}: {e}")
 
         # --- Render UI based on batch results ---
         if 'api_data' in st.session_state and "results" in st.session_state['api_data']:

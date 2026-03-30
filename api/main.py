@@ -188,4 +188,4 @@ async def detect_solar_assets_batch(files: List[UploadFile] = File(...)):
 if __name__ == "__main__":
     import uvicorn
     print("Starting FastAPI server...")
-    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
+    uvicorn.run("api.main:app", host="127.0.0.1", port=8000, reload=True)
